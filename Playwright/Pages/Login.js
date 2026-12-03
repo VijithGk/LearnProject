@@ -26,6 +26,7 @@ class Login
                 await this.emailInput.fill(this.testData[0].UserEmail);
                 await this.passwordInput.fill(this.testData[0].UserPassword);
                 await this.submitbutton.click();
+                console.log('Login successful with user:', this.testData[0].UserEmail);
                 //await expect(this.page).toHaveURL(this.testData[0].URL);
             } catch (error) {
                 throw new Error(`Failed to login: ${error.message}`);
