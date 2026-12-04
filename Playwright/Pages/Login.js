@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const ExcelReader = require('../utils/ExcelReader.js');
+const { Reusable } = require('./Reusable.js');
 class Login 
 {
     constructor(page)
@@ -15,6 +16,7 @@ class Login
     {
         await test.step('Navigate to EventHub Login Page', async () => {
             await this.page.goto(this.testData[0].URL);
+            await Reusable.takeScreenshot(this.page, '01-login-page');
         });
     }
 
@@ -26,6 +28,7 @@ class Login
                 await this.emailInput.fill(this.testData[0].UserEmail);
                 await this.passwordInput.fill(this.testData[0].UserPassword);
                 await this.submitbutton.click();
+                await Reusable.takeScreenshot(this.page, '02-after-login');
                 //await expect(this.page).toHaveURL(this.testData[0].URL);
             } catch (error) {
                 throw new Error(`Failed to login: ${error.message}`);

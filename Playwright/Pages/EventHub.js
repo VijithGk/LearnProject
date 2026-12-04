@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 let ExcelReader = require('../utils/ExcelReader.js');
+const { Reusable } = require('./Reusable.js');
 class EventHub
 {
     constructor(page)
@@ -33,6 +34,7 @@ class EventHub
                 }
                 await expect(this.loginEmailText).toHaveText(this.testData[0].UserEmail);
                 await expect(this.logoutBtn).toBeVisible();
+                await Reusable.takeScreenshot(this.page, '03-dashboard-validation');
             }catch(error)
             {
                 throw new Error("Failed to validate highlights panel: " + error.message);

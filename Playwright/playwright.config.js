@@ -1,5 +1,11 @@
 // @ts-check
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
+
+const configDirectory = __dirname;
+const runId = process.env.PLAYWRIGHT_RUN_ID || new Date().toISOString().replace(/[:.]/g, '-');
+process.env.PLAYWRIGHT_RUN_ID = runId;
+const runFolder = path.join(configDirectory, 'test-results', runId);
 
 /**
  * Read environment variables from file.
@@ -23,7 +29,8 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [['html', { outputFolder: path.join(runFolder, 'html-report'), open: 'never' }]],
+  outputDir: path.join(runFolder, 'artifacts'),
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     headless: false,
