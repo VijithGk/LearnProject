@@ -1,0 +1,43 @@
+const { test, expect } = require('@playwright/test');
+let ExcelReader = require('../utils/ExcelReader.js');
+class EventHub
+{
+    constructor(page)
+    {
+        this.page = page;
+        this.testData = ExcelReader.getTestData('TestData.xlsx', 'Sheet1');
+        this.homeBtn = page.getByTestId('nav-home');
+        this.eventsBtn = page.getByTestId('nav-events');
+        this.myBookingsBtn = page.getByTestId('nav-bookings');
+        this.loginEmailText = page.getByTestId('user-email-display');
+        this.logoutBtn = page.getByTestId('logout-btn');
+        this.adminBtn = page.getByRole('button', { name: 'Admin', exact: true });
+        this.adminNavigation = page.getByRole('navigation');
+        this.adminManageEvents = this.adminNavigation.getByRole('link', { name: 'Manage Events', exact: true });
+        this.adminManageBookings = this.adminNavigation.getByRole('link', { name: 'Manage Bookings', exact: true });
+    }
+
+    async validateHighlightsPannel()
+    {
+        await test.step('Validate the highlights panel buttons for visibility', async () => {
+            try{
+                await expect(this.homeBtn).toBeVisible();
+                await expect(this.eventsBtn).toBeVisible();
+                await expect(this.myBookingsBtn).toBeVisible();
+                if(await this.adminBtn.isVisible())
+                {
+                    await expect(this.adminBtn).toBeVisible();
+                    await this.adminBtn.click();
+                    await expect(this.adminManageEvents).toBeVisible();
+                    await expect(this.adminManageBookings).toBeVisible();
+                }
+                await expect(this.loginEmailText).toHaveText(this.testData[0].UserEmail);
+                await expect(this.logoutBtn).toBeVisible();
+            }catch(error)
+            {
+                throw new Error("Failed to validate highlights panel: " + error.message);
+            }
+        });
+    }
+}
+module.exports = { EventHub };
