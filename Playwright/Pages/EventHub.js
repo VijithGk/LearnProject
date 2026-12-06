@@ -46,5 +46,19 @@ class EventHub
             }
         });
     }
+
+    async validateHomePageButtons()
+    {
+        try{
+            await expect(this.browseEvtBtn).toBeVisible();
+            await Reusable.takeScreenshot(this.browseEvtBtn, 'browse-button');
+            await expect(this.myBookingHomeBtn).toBeVisible();
+            await expect(this.exAllEvntBtn).toBeVisible();
+            await Reusable.takeScreenshot(this.exAllEvntBtn, 'explore-all-events')
+        }
+    }catch(error)
+    {
+        throw new Error('Buttons were not visible: '+error.message);
+    }
 }
 module.exports = { EventHub };
