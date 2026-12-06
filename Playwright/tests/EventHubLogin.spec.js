@@ -4,16 +4,16 @@ const { EventHub } = require('../Pages/EventHub.js');
 
 test.describe('EventHub Login', () => {
     let loginPage;
-    let EventHubPage;
+    let eventHubPage;
 
     test.beforeEach(async ({ page }) => {
         loginPage = new Login(page);
-        EventHubPage = new EventHub(page);
+        eventHubPage = new EventHub(page);
     });
 
     test('logs in to EventHub', async ({ page }) => {
         await loginPage.navigateToLoginPage();
         await loginPage.login();
-        await EventHubPage.validateHighlightsPannel();
+        await eventHubPage.validateHighlightsPannel();
     });
 });

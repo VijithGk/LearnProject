@@ -16,6 +16,11 @@ class EventHub
         this.adminNavigation = page.getByRole('navigation');
         this.adminManageEvents = this.adminNavigation.getByRole('link', { name: 'Manage Events', exact: true });
         this.adminManageBookings = this.adminNavigation.getByRole('link', { name: 'Manage Bookings', exact: true });
+        
+        //Event hub home page buttons
+        this.browseEvtBtn = page.locator('//span[contains(text(), "Browse Events")]');
+        this.myBookingHomeBtn = page.locator('//button[contains(text(), "My Bookings")]');
+        this.exAllEvntBtn = page.locator('//button[contains(text(), "Explore All Events")]');
     }
 
     async validateHighlightsPannel()
