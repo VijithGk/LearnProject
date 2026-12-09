@@ -55,10 +55,10 @@ class EventHub
             await expect(this.myBookingHomeBtn).toBeVisible();
             await expect(this.exAllEvntBtn).toBeVisible();
             await Reusable.takeScreenshot(this.exAllEvntBtn, 'explore-all-events')
+        }catch(error)
+        {
+            throw new Error('Buttons were not visible: '+error.message);
         }
-    }catch(error)
-    {
-        throw new Error('Buttons were not visible: '+error.message);
     }
 }
 module.exports = { EventHub };
