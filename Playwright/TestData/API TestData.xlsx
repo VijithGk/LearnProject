@@ -1,0 +1,11 @@
+URL	UserEmail	UserPassword	
+https://api.eventhub.rahulshettyacademy.com/api/auth/register	testuser1@example.com	Password123	
+	testuser2@example.com	Wrong123	
+	invaliduser@example.com	Password123	
+	(empty)	Password123	
+	testuser3@example.com	(empty)	
+			
+			
+			
+			
+			
