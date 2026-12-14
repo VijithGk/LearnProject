@@ -60,5 +60,29 @@ class EventHub
             throw new Error('Buttons were not visible: '+error.message);
         }
     }
+
+    async eventsNavigation()
+    {
+        await test.step('Navigate to Events page', async() => {
+            try{
+                let eventsUrl = 'https://eventhub.rahulshettyacademy.com/events';
+
+                const events = [this.eventsBtn, this.browseEvtBtn, this.exAllEvntBtn];
+                for (const event of events) {
+                    await expect(event).toBeVisible();
+                    await event.click();
+                    await Reusable.takeScreenshot(this.page, 'events-page');
+                    await expect(this.page).toHaveURL(eventsUrl);
+
+                    await this.homeBtn.click();
+                    await Reusable.takeScreenshot(this.page, 'home-page');
+                    await expect(this.page).toHaveURL('https://eventhub.rahulshettyacademy.com/');
+                }
+            }catch(error)
+            {
+                throw new Error('Failed to navigate to Events page: '+error.message);
+            }
+        })
+    }
 }
 module.exports = { EventHub };
