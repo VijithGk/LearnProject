@@ -16,5 +16,6 @@ test.describe('EventHub Login', () => {
         await loginPage.login();
         await eventHubPage.validateHighlightsPannel();
         await eventHubPage.validateHomePageButtons();
+        await eventHubPage.eventsNavigation();
     });
 });
