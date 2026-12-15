@@ -3,7 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 class Reusable {
-    static async takeScreenshot(page, stepName) {
+    static async takeScreenshot(target, stepName) {
         const testInfo = test.info();
         const runFolder = path.resolve(testInfo.outputDir, '..', '..');
         const testFolder = path.join(runFolder, 'screenshots');
@@ -15,7 +15,15 @@ class Reusable {
         );
 
         await fs.mkdir(testFolder, { recursive: true });
-        await page.screenshot({ path: screenshotPath, fullPage: true });
+        if (typeof target.url === 'function') {
+            await target.screenshot({ path: screenshotPath, fullPage: true });
+        } else {
+            await target.screenshot({ path: screenshotPath });
+        }
+        await testInfo.attach(`${safeTestName}-${safeName}`, {
+            path: screenshotPath,
+            contentType: 'image/png',
+        });
 
         return screenshotPath;
     }
