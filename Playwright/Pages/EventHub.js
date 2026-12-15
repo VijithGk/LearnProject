@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 let ExcelReader = require('../utils/ExcelReader.js');
 const { Reusable } = require('./Reusable.js');
+const { error } = require('node:console');
 class EventHub
 {
     constructor(page)
@@ -26,11 +27,26 @@ class EventHub
         //booking page locators
         this.eventNames = page.locator('//article[@data-testid="event-card"]//h3');
         this.eventDate = page.locator('//article[@data-testid="event-card"]//div[contains(@class,"space-y-1.5")]//div[1]//span');
-        this. eventLocation = page.locator('//article[@data-testid="event-card"]//div[2]//div//div[2]//span');
+        this.eventLocation = page.locator('//article[@data-testid="event-card"]//div[2]//div//div[2]//span');
         this.eventPrice = page.locator("//article[@data-testid='event-card']//p[contains(@class,'text-lg') and contains(@class,'font-bold')]");
         this.eventSeatsLeft = page.getByTestId('event-card').getByText(/\b\d+\s+seats?\s+(?:left|available)\b/i);
         this.eventType = page.locator("//article[@data-testid='event-card']//span[contains(@class, 'inline-flex')]");
         this.bookNowBtn = page.locator('//a[@id="book-now-btn"]');
+
+        //ticket page locators
+        this.ticketCount = this.page.locator('#ticket-count');
+        this.incrementTicket = this.page.locator('#ticket-count + button');
+        this.decrementTicket = this.page.locator('#ticket-count')
+            .locator('xpath=preceding-sibling::button');
+
+        // Customer details
+        this.customerName = this.page.locator('#customerName');
+        this.customerEmail = this.page.getByTestId('customer-email');
+        this.customerPhone = this.page.locator('#phone');
+
+    // Booking
+    this.confirmBooking = this.page.locator('#confirm-booking');
+        
     }
 
     async validateHighlightsPannel()
@@ -95,18 +111,6 @@ class EventHub
         })
     }
 
-    async getEventDetails()
-    {
-        let eventNames = await this.eventNames.allTextContents();
-        let eventDates = await this.eventDate.allTextContents();
-        let eventLocations = await this.eventLocation.allTextContents();
-        let eventPrices = await Reusable.convertDollarToNumber(await this.eventPrice.allTextContents());
-        let eventSeatLeft = await Reusable.convertStringToNumber(await this.eventSeatsLeft.allTextContents());
-        let eventTypes = await this.eventType.allTextContents();
-
-        return { eventNames, eventDates, eventLocations, eventPrices, eventSeatLeft, eventTypes };
-    }
-
     async bookFeaturedEvent(eventType, eventPrice)
     {
         await test.step('Book events from featured list', async () => {
@@ -145,5 +149,75 @@ class EventHub
             await eventCard.getByRole('link', { name: 'Book Now', exact: true }).click();
         });
     }
+
+    async getTicketDetails() 
+    {
+        await test.step('Record the ticket details', async () => {
+            const eventDetails = this.page.locator('(//div[contains(@class, "lg:col-span-2 space-y-6")]//div)[2]');
+            const eventGrid = this.page.locator("((//div[contains(@class, 'lg:col-span-2 space-y-6')]//div)[2]//div[3])[1]//div//div");
+
+            try {
+                const eventName = await eventDetails.locator('h1').innerText();
+
+                let resultGrid = await eventGrid.allInnerTexts();
+                let eventDetailsArr = [];
+
+                test.info().annotations.push({
+                    type: 'Event Name',
+                    description: eventName
+                });
+
+                for (const result of resultGrid) {
+                    const combinedText = result.split(',').join(' ');
+                    const splitValues = combinedText.split('\n').filter(value => value.trim() !== '');
+
+                    const header = splitValues[0].trim();
+                    const value = splitValues.slice(1).join(' ').trim();
+
+                    eventDetailsArr.push({
+                        header,
+                        value
+                    });
+
+                    test.info().annotations.push({
+                        type: header,
+                        description: value
+                    });
+                }
+
+                //console.log('Event Details:', eventDetailsArr);
+
+            } catch (error) {
+                throw new Error('Unable to record the ticket details: ' + error.message);
+            }
+        });
+    }
+
+   async bookTickets(ticketCount) {
+    await test.step('Ticket Booking', async () => {
+        try {
+            if (!Number.isInteger(ticketCount) || ticketCount < 1 || ticketCount > 8) {
+                throw new Error('Ticket count must be between 1 and 8');
+            }
+
+            let currentCount = Number(await this.ticketCount.innerText());
+
+            while (currentCount < ticketCount) {
+                await this.incrementTicket.click();
+                currentCount = Number(await this.ticketCount.innerText());
+            }
+
+            while (currentCount > ticketCount) {
+                await this.decrementTicket.click();
+                currentCount = Number(await this.ticketCount.innerText());
+            }
+
+            console.log(`Selected ${currentCount} tickets`);
+
+        } catch (error) {
+            throw new Error('Unable to select tickets: ' + error.message);
+        }
+    });
+}
 }
 module.exports = { EventHub };
