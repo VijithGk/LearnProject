@@ -46,7 +46,9 @@ class EventHub
 
     // Booking
     this.confirmBooking = this.page.locator('#confirm-booking');
-        
+    //after booking
+    this.bookingConfiramtion = this.page.locator('//h3[contains(text(), "Booking Confirmed!")]');
+    this.bookingRefId = this.page.locator('//span[contains(@class, "booking-ref")]');
     }
 
     async validateHighlightsPannel()
@@ -201,7 +203,7 @@ class EventHub
             }
 
             let currentCount = Number(await this.ticketCount.innerText());
-
+            
             while (currentCount < ticketCount) {
                 await this.incrementTicket.click();
                 currentCount = Number(await this.ticketCount.innerText());
@@ -212,10 +214,35 @@ class EventHub
                 currentCount = Number(await this.ticketCount.innerText());
             }
 
-            console.log(`Selected ${currentCount} tickets`);
+            await this.customerName.fill(this.testData[0].UserName);
+            await this.customerEmail.fill(this.testData[0].UserEmail);
+            await this.customerPhone.fill(this.testData[0].PhoneNumber);
+            await Reusable.takeScreenshot(this.page, 'Details are Entered');
+
+            if(await this.confirmBooking.isVisible())
+            {
+                await this.confirmBooking.click();
+                await Reusable.takeScreenshot(this.page, 'Ticked is booked');
+            }
+
+            await test.step('After Booking confirmation', async() =>{
+                const referenceID = await this.bookingRefId.innerText();
+                await expect(this.bookingConfiramtion).toContainText('Booking Confirmed!');
+                if(await this.bookingRefId.isVisible())
+                {
+                    await Reusable.takeScreenshot(this.page, 'Booking Reference ID');
+                    //console.log("Booking is confirmed with Reference ID: "+referenceID);
+                    test.info().annotations.push({
+                        type: 'Booking Reference ID',
+                        description: referenceID
+                    });
+                }
+
+            })
+
 
         } catch (error) {
-            throw new Error('Unable to select tickets: ' + error.message);
+            throw new Error('Unable to book tickets: ' + error.message);
         }
     });
 }
