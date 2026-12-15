@@ -16,7 +16,9 @@ test.describe('EventHub Login', () => {
         await loginPage.login();
         await eventHubPage.validateHighlightsPannel();
         await eventHubPage.validateHomePageButtons();
-        await eventHubPage.eventsNavigation();
+        //await eventHubPage.eventsNavigation();
         await eventHubPage.bookFeaturedEvent('Concert', 2500);
+        await eventHubPage.getTicketDetails();
+        await eventHubPage.bookTickets(3);
     });
 });
