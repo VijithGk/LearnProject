@@ -49,6 +49,7 @@ class EventHub
     //after booking
     this.bookingConfiramtion = this.page.locator('//h3[contains(text(), "Booking Confirmed!")]');
     this.bookingRefId = this.page.locator('//span[contains(@class, "booking-ref")]');
+    this.bookingID = this.page.locator('//span[@data-testid="booking-id"]')
     }
 
     async validateHighlightsPannel()
@@ -224,18 +225,34 @@ class EventHub
                 await this.confirmBooking.click();
                 await Reusable.takeScreenshot(this.page, 'Ticked is booked');
             }
+            
 
             await test.step('After Booking confirmation', async() =>{
                 const referenceID = await this.bookingRefId.innerText();
                 await expect(this.bookingConfiramtion).toContainText('Booking Confirmed!');
-                if(await this.bookingRefId.isVisible())
+                if(await this.bookingRefId.isVisible()) 
                 {
                     await Reusable.takeScreenshot(this.page, 'Booking Reference ID');
-                    //console.log("Booking is confirmed with Reference ID: "+referenceID);
                     test.info().annotations.push({
                         type: 'Booking Reference ID',
                         description: referenceID
                     });
+                    //console.log("Booking is confirmed with Reference ID: "+referenceID);
+                    const viewBookingsBtn = await this.page.locator("//button[contains(text(), 'View My Bookings')]");
+                    const myBookingsURL = 'https://eventhub.rahulshettyacademy.com/bookings';
+
+                    if(viewBookingsBtn.isVisible())
+                    {
+                        viewBookingsBtn.click();
+                        await expect(this.page).toHaveURL(myBookingsURL);
+                    }
+
+                    const bookingIDHash = await Reusable.convertStringToNumber(await this.bookingID.innerText());
+                    await this.page.locator("//button[contains(text(), 'View Details')]").click();
+                    console.log(bookingIDHash);
+                    await expect(this.page).toHaveURL(`${myBookingsURL}/${bookingIDHash}`);
+
+                    
                 }
 
             })
