@@ -27,6 +27,7 @@ class Login
             try {
                 await this.emailInput.fill(this.testData[0].UserEmail);
                 await this.passwordInput.fill(this.testData[0].UserPassword);
+                await Reusable.takeScreenshot(this.page, '01b-login-credentials-entered');
                 await this.submitbutton.click();
                 await Reusable.takeScreenshot(this.page, '02-after-login');
                 //await expect(this.page).toHaveURL(this.testData[0].URL);

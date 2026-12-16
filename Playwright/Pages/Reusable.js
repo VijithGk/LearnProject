@@ -15,13 +15,12 @@ class Reusable {
         );
 
         await fs.mkdir(testFolder, { recursive: true });
-        if (typeof target.url === 'function') {
-            await target.screenshot({ path: screenshotPath, fullPage: true });
-        } else {
-            await target.screenshot({ path: screenshotPath });
-        }
-        await testInfo.attach(`${safeTestName}-${safeName}`, {
-            path: screenshotPath,
+        const screenshotOptions = typeof target.url === 'function'
+            ? { path: screenshotPath, fullPage: true }
+            : { path: screenshotPath };
+        const screenshotBuffer = await target.screenshot(screenshotOptions);
+        await testInfo.attach(`${safeTestName}-${safeName}.png`, {
+            body: screenshotBuffer,
             contentType: 'image/png',
         });
 
