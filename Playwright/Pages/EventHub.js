@@ -135,7 +135,10 @@ class EventHub
     {
         await test.step('Book events from featured list', async () => {
             await this.eventsBtn.click();
+            await expect(this.page).toHaveURL('https://eventhub.rahulshettyacademy.com/events');
+            await expect(this.page.getByRole('heading', { name: 'Upcoming Events' })).toBeVisible();
             const eventCards = this.page.getByTestId('event-card');
+            await eventCards.first().waitFor({ state: 'visible' });
             const matchingCards = [];
             const cardCount = await eventCards.count();
 
